@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en" class="">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Paws & Personnel | The Organic Atelier</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/history@5/umd/history.development.js"></script>
+    <script src="https://unpkg.com/react-router@6.3.0/umd/react-router.development.js"></script>
+    <script src="https://unpkg.com/react-router-dom@6.3.0/umd/react-router-dom.development.js"></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary-container": "#d2eca2",
+                        "tertiary-dim": "#535623",
+                        "primary": "#4CAF50", // Overridden as per instruction Primary color: #4CAF50
+                        "on-secondary-fixed-variant": "#7d5231",
+                        "inverse-on-surface": "#9d9d9c",
+                        "secondary-dim": "#734a29",
+                        "error": "#a73b21",
+                        "surface": "#faf9f8",
+                        "on-tertiary-fixed": "#4c4e1b",
+                        "inverse-primary": "#e0fbaf",
+                        "surface-container-lowest": "#ffffff",
+                        "tertiary-container": "#f9fbb7",
+                        "on-background": "#303333",
+                        "secondary-container": "#ffdcc5",
+                        "tertiary": "#60622d",
+                        "surface-variant": "#e1e3e2",
+                        "on-secondary-container": "#714828",
+                        "on-error-container": "#6e1400",
+                        "primary-fixed-dim": "#c4de95",
+                        "on-error": "#fff7f6",
+                        "on-surface-variant": "#5d605f",
+                        "background": "#faf9f8",
+                        "on-tertiary": "#fbfdb9",
+                        "surface-tint": "#50662b",
+                        "tertiary-fixed-dim": "#eaecaa",
+                        "outline-variant": "#b0b2b1",
+                        "on-primary-fixed": "#32450d",
+                        "on-primary": "#f0ffcf",
+                        "tertiary-fixed": "#f9fbb7",
+                        "surface-container-highest": "#e1e3e2",
+                        "on-primary-fixed-variant": "#4d6227",
+                        "surface-container-high": "#e7e8e7",
+                        "on-tertiary-fixed-variant": "#686b35",
+                        "error-container": "#fd795a",
+                        "error-dim": "#791903",
+                        "surface-container": "#edeeed",
+                        "outline": "#787b7a",
+                        "surface-bright": "#faf9f8",
+                        "on-secondary-fixed": "#5c3618",
+                        "surface-dim": "#d8dad9",
+                        "inverse-surface": "#0d0e0e",
+                        "on-tertiary-container": "#5e602c",
+                        "primary-fixed": "#d2eca2",
+                        "surface-container-low": "#f3f4f3",
+                        "secondary-fixed": "#ffdcc5",
+                        "secondary-fixed-dim": "#ffcaa4",
+                        "on-secondary": "#fff7f4",
+                        "primary-dim": "#455a20",
+                        "on-surface": "#303333",
+                        "secondary": "#815534",
+                        "on-primary-container": "#43581f"
+                    },
+                    fontFamily: {
+                        "headline": ["Plus Jakarta Sans"],
+                        "body": ["Manrope"],
+                        "label": ["Manrope"]
+                    },
+                    borderRadius: {"DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+    <style>
+        body { font-family: 'Manrope', sans-serif; background-color: #faf9f8; }
+        h1, h2, h3, h4 { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            line-height: 1;
+        }
+        .bg-organic-gradient {
+            background: linear-gradient(135deg, #4CAF50 0%, #388E3C 100%);
+        }
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+    </style>
+</head>
+<body class="text-on-surface">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { createRoot } = ReactDOM;
+        const { MemoryRouter, Routes, Route, Link, useNavigate, useLocation } = ReactRouterDOM;
+
+        // --- Shared Components ---
+
+        const Sidebar = () => {
+            const location = useLocation();
+            const isActive = (path) => location.pathname === path;
+
+            const navItems = [
+                { path: '/', label: 'Dashboard', icon: 'dashboard' },
+                { path: '/attendance', label: 'Attendance', icon: 'pets' },
+                { path: '/schedule', label: 'Schedule', icon: 'calendar_today' },
+                { path: '/requests', label: 'Requests', icon: 'pending_actions' },
+                { path: '/employees', label: 'Employees', icon: 'group' },
+                { path: '/settings', label: 'Settings', icon: 'settings' },
+            ];
+
+            return (
+                <aside className="h-screen w-64 fixed left-0 top-0 hidden md:flex flex-col bg-stone-100 dark:bg-zinc-800 p-4 gap-2 z-40">
+                    <div className="flex items-center gap-3 px-4 py-6 mb-4">
+                        <div className="w-10 h-10 rounded-lg bg-primary-container flex items-center justify-center text-primary overflow-hidden">
+                            <span className="material-symbols-outlined text-primary" style={{fontVariationSettings: "'FILL' 1"}}>pets</span>
+                        </div>
+                        <div>
+                            <h1 className="text-lg font-black text-green-900 dark:text-green-200 leading-none">Paws & Personnel</h1>
+                            <p className="text-[10px] font-bold text-on-surface-variant tracking-widest uppercase mt-1">The Organic Atelier</p>
+                        </div>
+                    </div>
+                    <nav className="flex flex-col gap-1 flex-1">
+                        {navItems.map((item) => (
+                            <Link 
+                                key={item.path} 
+                                to={item.path}
+                                className={`flex items-center gap-3 px-4 py-3 rounded-full transition-all duration-200 hover:scale-105 ${
+                                    isActive(item.path) 
+                                    ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 font-bold' 
+                                    : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-zinc-700 font-medium'
+                                }`}
+                            >
+                                <span className="material-symbols-outlined">{item.icon}</span>
+                                <span className="font-medium">{item.label}</span>
+                            </Link>
+                        ))}
+                    </nav>
+                    <div className="mt-auto pt-6 border-t border-outline-variant/10">
+                        <button className="w-full bg-secondary-container text-on-secondary-container py-3 rounded-full font-bold flex items-center justify-center gap-2 mb-4 hover:scale-105 transition-transform active:scale-95 duration-150">
+                            <span className="material-symbols-outlined">schedule</span>
+                            Time In/Out
+                        </button>
+                        <Link to="/" className="flex items-center gap-3 px-4 py-3 text-stone-600 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-zinc-700 rounded-full">
+                            <span className="material-symbols-outlined">logout</span>
+                            <span className="font-medium text-sm">Logout</span>
+                        </Link>
+                    </div>
+                </aside>
+            );
+        };
+
+        const BottomNav = () => {
+            const location = useLocation();
+            const isActive = (path) => location.pathname === path;
+
+            return (
+                <nav className="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center px-4 py-2 bg-stone-200/80 dark:bg-zinc-900/80 backdrop-blur-md z-50 rounded-t-[3rem] shadow-2xl shadow-stone-900/10 pb-safe">
+                    <Link to="/" className={`flex flex-col items-center justify-center p-2 transition-colors ${isActive('/') ? 'text-green-800 font-bold' : 'text-stone-500'}`}>
+                        <span className="material-symbols-outlined">home</span>
+                        <span className="text-[10px] font-bold uppercase tracking-widest mt-1">Home</span>
+                    </Link>
+                    <Link to="/attendance" className={`flex flex-col items-center justify-center p-2 transition-colors ${isActive('/attendance') ? 'text-green-800 font-bold' : 'text-stone-500'}`}>
+                        <span className="material-symbols-outlined">schedule</span>
+                        <span className="text-[10px] font-bold uppercase tracking-widest mt-1">Time</span>
+                    </Link>
+                    <Link to="/requests" className="flex flex-col items-center justify-center bg-green-700 text-white rounded-2xl p-3 -mt-4 shadow-lg scale-110">
+                        <span className="material-symbols-outlined" style={{fontVariationSettings: "'FILL' 1"}}>pending_actions</span>
+                        <span className="text-[10px] font-bold uppercase tracking-widest mt-1">Inbox</span>
+                    </Link>
+                    <Link to="/schedule" className={`flex flex-col items-center justify-center p-2 transition-colors ${isActive('/schedule') ? 'text-green-800 font-bold' : 'text-stone-500'}`}>
+                        <span className="material-symbols-outlined">event_note</span>
+                        <span className="text-[10px] font-bold uppercase tracking-widest mt-1">Schedule</span>
+                    </Link>
+                    <Link to="/employees" className={`flex flex-col items-center justify-center p-2 transition-colors ${isActive('/employees') ? 'text-green-800 font-bold' : 'text-stone-500'}`}>
+                        <span className="material-symbols-outlined">person</span>
+                        <span className="text-[10px] font-bold uppercase tracking-widest mt-1">Profile</span>
+                    </Link>
+                </nav>
+            );
+        };
+
+        // --- Screen Components ---
+
+        const ManagerRequestsScreen = () => (
+            <div className="flex">
+                <Sidebar />
+                <main className="md:ml-64 flex-1 min-h-screen">
+                    <header className="flex justify-between items-center w-full px-8 py-6 bg-surface dark:bg-zinc-900 sticky top-0 z-30">
+                        <div>
+                            <h2 className="text-3xl font-extrabold text-primary tracking-tight">Personnel Requests</h2>
+                            <p className="text-on-surface-variant font-medium text-sm">Review and manage atelier team adjustments</p>
+                        </div>
+                        <div className="flex items-center gap-4">
+                            <div className="relative hidden sm:block">
+                                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">search</span>
+                                <input className="pl-10 pr-4 py-2 rounded-full border-none bg-surface-container-low focus:ring-2 focus:ring-primary/40 text-sm w-64" placeholder="Search requests..." type="text"/>
+                            </div>
+                            <button className="p-2 rounded-full hover:bg-surface-container transition-colors text-on-surface-variant">
+                                <span className="material-symbols-outlined">notifications</span>
+                            </button>
+                            <img alt="User Profile Avatar" className="w-10 h-10 rounded-full border-2 border-surface-container-highest" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAW9Vg3zv4ofQOgSWOG-gC8h7T6S4RdRnUqwABtJjNjr8mRUH5Vw-48Y6DouGnXdA5B7KL5b8vldXcjoIwnWki6Nxb53zrIhkEM3qQFSweK_zQdrSbVYYxyzXVyAZnGIpI681Qo9PFVFezQZuD-X8-Ow1Sm6unySHJyXStewEmZG_phaYVhltPRPELmzPHOYf_KG5tdAgI1e_pMyRpDZZ9qHOWIvcL8fV1xqIu2sJ2FJwGSS99hOq8ckXrBgOtn9Jj4th2aq9BKrRi8"/>
+                        </div>
+                    </header>
+                    <section className="px-8 pb-24">
+                        <div className="flex gap-8 mb-8 border-b border-outline-variant/10">
+                            <button className="pb-4 text-primary font-bold border-b-2 border-primary text-sm tracking-wide">Change Schedule Requests</button>
+                            <button className="pb-4 text-on-surface-variant font-medium text-sm tracking-wide hover:text-primary transition-all">Forgot Time Requests</button>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                            <div className="bg-surface-container-lowest p-6 rounded-lg shadow-sm border-l-4 border-primary flex items-center justify-between">
+                                <div><p className="text-on-surface-variant text-xs font-bold uppercase tracking-widest">Pending Approval</p><h3 className="text-4xl font-extrabold text-primary mt-1">12</h3></div>
+                                <div className="w-12 h-12 rounded-full bg-primary-container flex items-center justify-center text-primary"><span className="material-symbols-outlined">pending_actions</span></div>
+                            </div>
+                            <div className="bg-surface-container-lowest p-6 rounded-lg shadow-sm border-l-4 border-secondary flex items-center justify-between">
+                                <div><p className="text-on-surface-variant text-xs font-bold uppercase tracking-widest">Awaiting Note</p><h3 className="text-4xl font-extrabold text-secondary mt-1">04</h3></div>
+                                <div className="w-12 h-12 rounded-full bg-secondary-container flex items-center justify-center text-secondary"><span className="material-symbols-outlined">sticky_note_2</span></div>
+                            </div>
+                            <div className="bg-surface-container-lowest p-6 rounded-lg shadow-sm border-l-4 border-tertiary flex items-center justify-between">
+                                <div><p className="text-on-surface-variant text-xs font-bold uppercase tracking-widest">Processed Today</p><h3 className="text-4xl font-extrabold text-tertiary mt-1">08</h3></div>
+                                <div className="w-12 h-12 rounded-full bg-tertiary-container flex items-center justify-center text-tertiary"><span className="material-symbols-outlined">verified</span></div>
+                            </div>
+                        </div>
+                        <div className="bg-surface-container-lowest rounded-lg shadow-sm overflow-hidden">
+                            <div className="p-6 flex justify-between items-center bg-surface-container-low/50">
+                                <h4 className="font-bold text-lg">Queue (12)</h4>
+                                <div className="flex gap-2">
+                                    <button className="px-4 py-2 rounded-full text-xs font-bold bg-surface-container text-on-surface-variant">Bulk Action</button>
+                                    <button className="px-4 py-2 rounded-full text-xs font-bold bg-surface-container text-on-surface-variant">Export .CSV</button>
+                                </div>
+                            </div>
+                            <div className="flex flex-col">
+                                <div className="grid grid-cols-12 px-6 py-4 text-xs font-bold uppercase tracking-widest text-outline border-b border-outline-variant/10">
+                                    <div className="col-span-4">Employee & Role</div>
+                                    <div className="col-span-2">Requested Shift</div>
+                                    <div className="col-span-2">Current Shift</div>
+                                    <div className="col-span-2">Date Requested</div>
+                                    <div className="col-span-2 text-right">Actions</div>
+                                </div>
+                                {[
+                                    { name: 'Sarah Jenkins', role: 'Senior Groomer', req: '08:00 - 16:00', cur: '10:00 - 18:00', date: 'Oct 24, 2023', img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuABmpcnyIXnEggp8F07H-vYxtOfkn95nJA-3SiKweWo-deM9Fp0SlEkNYvlvAlXAXvjgxx8qN4QGE-Op-2r_mYVhaouD9Lb98K52J4We7J7rR1sSEg1PIerSJmsiSHy1vE8nMTrX3IelfjGmdW_wnfCp8IJI3knHRtjmQdOJfPUIROEXgx1yDZGdlx6vNSgRZZGbebWN7dSSCEu9vj3YM5OxjoZSFhRJcye1pM5ISr_iYam0ns8q_J7lfk4gY-MgqNx03CsxR1SAbB_' },
+                                    { name: 'Marko Vancic', role: 'Nutrition Expert', req: 'Split Shift', cur: '09:00 - 17:00', date: 'Oct 23, 2023', img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuC4GdSYrblQ5u7-iKIWKxeIjBsY39GPcDlWanvNhxSJVSLhYPIssImgQTTTiTzAMmFg3Jx3FixBlU5qxg98kD2wVbsY9bfcfyMpIgtfZEWPsZLr-IEt7h5krEnLBJj4RkqdcmBz8FXVjFg3lbKLq8qaRrZCu-GhBaGm6djfFCZG9io6WA4x_HRDuxYypdCwkexhdLDkvDaLP3F6X_ZtV3TWYfhyNYc_U5bP1aFaf0UKj4aTF89CGEZG3-01gZYcOdSuVYsvSUc7QmE5' },
+                                    { name: 'Elena Rodriguez', role: 'Store Manager', req: '12:00 - 20:00', cur: '08:00 - 16:00', date: 'Oct 23, 2023', img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuC6jiRxdinfdQT7FaxJggkfoPPD2PF8S7sp3CkXlYGjzaxLyBLDr6HTTkJTzSs4K5yn-uSHeyMkOtkzYZO2NBnPs-fNVw5feteBPbd_LJMtQRUr0R2lerzMKaDxqXhH3kS9avTstl4N1AJFdgNXEFsA22UyKQnwFungWG2_GOXOF-aF6bayf6mNFJVQtglnL1bEoCJ2K0RJEj8qprcHmsULBzSpOCRt7jfMe7i5ta2z5hSVZBMT3FhazLc7Swlxk3pUdFfTqH5txTlG' }
+                                ].map((row, i) => (
+                                    <div key={i} className="grid grid-cols-12 px-6 py-6 items-center hover:bg-surface-container-lowest transition-colors group border-b border-outline-variant/5">
+                                        <div className="col-span-4 flex items-center gap-4">
+                                            <img src={row.img} className="w-12 h-12 rounded-lg object-cover" />
+                                            <div><h5 className="font-bold">{row.name}</h5><p className="text-xs text-on-surface-variant">{row.role}</p></div>
+                                        </div>
+                                        <div className="col-span-2"><span className="px-3 py-1 rounded-full bg-primary-container text-primary text-xs font-bold">{row.req}</span></div>
+                                        <div className="col-span-2"><span className="px-3 py-1 rounded-full bg-surface-container text-on-surface-variant text-xs font-bold">{row.cur}</span></div>
+                                        <div className="col-span-2 text-sm text-on-surface-variant">{row.date}</div>
+                                        <div className="col-span-2 flex justify-end gap-2 group-hover:opacity-100 transition-opacity">
+                                            <button className="p-2 rounded-full text-secondary hover:bg-secondary-container"><span className="material-symbols-outlined">add_comment</span></button>
+                                            <button className="p-2 rounded-full text-error hover:bg-on-error-container/10"><span className="material-symbols-outlined">cancel</span></button>
+                                            <button className="p-2 rounded-full text-primary hover:bg-primary-container"><span className="material-symbols-outlined">check_circle</span></button>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+                </main>
+                <BottomNav />
+            </div>
+        );
+
+        const DashboardOverviewScreen = () => (
+            <div className="flex">
+                <Sidebar />
+                <main className="md:ml-64 flex-1 min-h-screen pb-24 md:pb-8">
+                    <header className="flex justify-between items-center w-full px-6 py-4 bg-surface dark:bg-zinc-900 sticky top-0 z-40">
+                        <div>
+                            <h2 className="text-2xl font-extrabold text-green-800 dark:text-green-400 tracking-tighter">Dashboard Overview</h2>
+                            <p className="text-sm text-on-surface-variant font-medium">Welcome back, Harriet.</p>
+                        </div>
+                        <div className="flex items-center gap-4">
+                            <div className="relative hidden lg:block">
+                                <input className="pl-10 pr-4 py-2 rounded-full border-none bg-surface-container-low text-on-surface focus:ring-2 focus:ring-primary/40 w-64 text-sm" placeholder="Search records..." type="text"/>
+                                <span className="material-symbols-outlined absolute left-3 top-2 text-on-surface-variant text-sm">search</span>
+                            </div>
+                            <button className="p-2 text-on-surface-variant hover:text-green-800 transition-colors"><span className="material-symbols-outlined">notifications</span></button>
+                            <img alt="User" className="w-10 h-10 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0UsMidrXIkQ55yi03vuLbwJUA0pxsUhRYtAYar4xc3LmUtMxt-4ggkUbEiOyYAwADzbmN5k8LRGll2xMijuHtnNvwwDkfFd0im_rtcU3va3z7i8FzGAjXGCqdd42seurwdPRMJ3P_fDWnaDtrC7LyK0itf495xY9eIPtK_j98JLH7l-QcuclHrGpcfuxYTmqi5LrfMNe3DkmG3pcY4NVj50RVz62jfc-BD3pSMnnBBvLYjmFcnKucxleJEe5TPC2HbEXf6fXjkeYO"/>
+                        </div>
+                    </header>
+                    <section className="px-6 py-8 max-w-7xl mx-auto space-y-12">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                            <div className="bg-surface-container-lowest p-6 rounded-lg shadow-sm border border-outline-variant/5 group hover:bg-primary-container transition-all">
+                                <div className="flex justify-between items-start mb-4"><div className="w-12 h-12 rounded-xl bg-primary-container group-hover:bg-white flex items-center justify-center"><span className="material-symbols-outlined text-primary">group</span></div><span className="text-xs font-bold text-green-800 bg-green-100 px-2 py-1 rounded-full">+4 this month</span></div>
+                                <p className="text-sm font-semibold text-on-surface-variant uppercase tracking-wider">Total Employees</p><h3 className="text-4xl font-black mt-1">142</h3>
+                            </div>
+                            <div className="bg-surface-container-lowest p-6 rounded-lg shadow-sm border border-outline-variant/5 group hover:bg-secondary-container transition-all">
+                                <div className="flex justify-between items-start mb-4"><div className="w-12 h-12 rounded-xl bg-secondary-container group-hover:bg-white flex items-center justify-center"><span className="material-symbols-outlined text-secondary">check_circle</span></div><span className="text-xs font-bold text-secondary bg-orange-100 px-2 py-1 rounded-full">92% Capacity</span></div>
+                                <p className="text-sm font-semibold text-on-surface-variant uppercase tracking-wider">Present Today</p><h3 className="text-4xl font-black mt-1">131</h3>
+                            </div>
+                            <div className="bg-surface-container-lowest p-6 rounded-lg shadow-sm border border-outline-variant/5 group hover:bg-error-container/20 transition-all">
+                                <div className="flex justify-between items-start mb-4"><div className="w-12 h-12 rounded-xl bg-error-container group-hover:bg-white flex items-center justify-center"><span className="material-symbols-outlined text-error">timer</span></div><span className="text-xs font-bold text-error bg-error/10 px-2 py-1 rounded-full">Requires Review</span></div>
+                                <p className="text-sm font-semibold text-on-surface-variant uppercase tracking-wider">Late Arrivals</p><h3 className="text-4xl font-black mt-1">08</h3>
+                            </div>
+                            <div className="bg-surface-container-lowest p-6 rounded-lg shadow-sm border border-outline-variant/5 group hover:bg-tertiary-container transition-all">
+                                <div className="flex justify-between items-start mb-4"><div className="w-12 h-12 rounded-xl bg-tertiary-container group-hover:bg-white flex items-center justify-center"><span className="material-symbols-outlined text-tertiary">pending</span></div><span className="text-xs font-bold text-tertiary bg-yellow-100 px-2 py-1 rounded-full">Action Needed</span></div>
+                                <p className="text-sm font-semibold text-on-surface-variant uppercase tracking-wider">Pending Requests</p><h3 className="text-4xl font-black mt-1">24</h3>
+                            </div>
+                        </div>
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                            <div className="lg:col-span-2 space-y-6">
+                                <div className="flex justify-between items-center"><h3 className="text-xl font-bold">Recent Attendance Logs</h3><button className="text-sm font-bold text-primary hover:underline">View All Logs</button></div>
+                                <div className="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm">
+                                    <div className="grid grid-cols-5 gap-4 px-6 py-4 bg-surface-container-low text-xs font-bold uppercase tracking-widest text-on-surface-variant">
+                                        <div className="col-span-2">Employee</div><div>Clock In</div><div>Status</div><div className="text-right">Action</div>
+                                    </div>
+                                    <div className="space-y-3 p-4">
+                                        {[
+                                            { name: 'Marcus Chen', role: 'Lead Groomer', time: '08:45 AM', status: 'On Time', color: 'bg-green-100 text-green-800', img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBmiDBo5mfNTy0ddUduMXp1OYcJVItrgA-9FcMjV-9BJoA32yf96BEbghSHr_fKISY7EZEj5i3YZSF8mnKOoat34PV3D6Ek9GzyHGOcEVvtNlE9vlcVgN5dpNgLsbPLVGIvnXoTyo8ubAuYVvR-4ZAfZ-EnHdqLaZD3Kqk-x4jP1M_gdM0o5iW6CHfe7UlY6tOQwmuTa0DxDJBrluPBJUOA1zYVFvBJoPrJd17oNwVImK_V1TAS9CJzgG5a55MPuUj9ZePyFKuvtzq4' },
+                                            { name: 'Sarah Jenkins', role: 'Dog Walker', time: '09:12 AM', status: 'Late', color: 'bg-error-container/20 text-error', img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuATTlq0LNmUSo5lUrOHRUyqJGEMv48WejqA4MfCFWV7uZPukg--xlKvuFFmWmLoMEisUITzWktcfnDBUQ_JLDNNFPqVwjYpnWXsUx4Sks3Ll17ZTvSB2APvl68PlS6I7kF6AGQwrEUs_6e_Twz-JYGf33_RxsJwoVnrkBtrHsYb_aBxsLZ_2hDSNYbqXmJRFJWdY1ZneqgGd5YP39OxyELXprextSPkep2jNrHH-e90Dq6yKAue4kTMTB0bkDgf5d7nnBdOnrrt2uEw' }
+                                        ].map((row, i) => (
+                                            <div key={i} className="grid grid-cols-5 gap-4 px-4 py-4 bg-surface hover:bg-surface-container transition-colors rounded-lg items-center">
+                                                <div className="col-span-2 flex items-center gap-3"><img className="w-8 h-8 rounded-full" src={row.img} /><div><p className="font-bold text-sm">{row.name}</p><p className="text-xs text-on-surface-variant">{row.role}</p></div></div>
+                                                <div className="text-sm font-medium">{row.time}</div><div><span className={`px-3 py-1 text-[10px] font-bold uppercase rounded-full ${row.color}`}>{row.status}</span></div>
+                                                <div className="text-right"><button className="material-symbols-outlined text-on-surface-variant">more_vert</button></div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="space-y-8">
+                                <div className="bg-surface-container-low rounded-xl p-6">
+                                    <div className="flex items-center gap-2 mb-4"><span className="material-symbols-outlined text-secondary">event_note</span><h3 className="font-bold text-lg">Upcoming Shifts</h3></div>
+                                    <div className="space-y-4">
+                                        <div className="flex items-center gap-4 bg-surface-container-lowest p-3 rounded-lg">
+                                            <div className="bg-primary-container p-2 rounded-lg text-center min-w-[3rem]"><p className="text-[10px] uppercase font-bold">Mon</p><p className="text-lg font-black leading-none">24</p></div>
+                                            <div><p className="text-sm font-bold">Morning Walkers Team</p><p className="text-xs text-on-surface-variant">06:00 AM - 11:00 AM</p></div>
+                                        </div>
+                                    </div>
+                                    <button className="w-full mt-6 py-2 border-2 border-outline-variant/30 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-white transition-colors">Full Schedule</button>
+                                </div>
+                                <div className="relative rounded-xl overflow-hidden group h-64 shadow-lg">
+                                    <img className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBrYIuQCD67yf99Xs6lJtTy97ax_LWaMQt0u8zW39Xi1F80q6jdHarM008B-A-R-OWA2O3bJOVRzZYaTCXALUNNmT93-HRqrdxAXEoOdYBLWjwg63uAFzbxaMuV_dEhSY4D9u2aHbprLvbZ_qHiL9s_rzm3nkcKRJjtDzHK1Vkur3ZonSz54JxNN6fR6BMVUlKcIv3KRnkQQtKPDYVQf1Yj0EIGAINoFOxKHnu-9cqXQQPNhr6VUKtK_BvmZHElaBVg9oIBKX-zwyGY"/>
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                                    <div className="absolute bottom-4 left-4 right-4 backdrop-blur-md bg-white/20 border border-white/30 rounded-lg p-4 text-white">
+                                        <p className="text-[10px] font-bold uppercase tracking-widest opacity-80">Employee of the Week</p><h4 className="text-xl font-black">Barnaby & Crew</h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </main>
+                <BottomNav />
+            </div>
+        );
+
+        const EmployeeDashboardScreen = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="flex flex-col min-h-screen bg-surface">
+                    <nav className="docked full-width top-0 z-50 flex justify-between items-center w-full px-6 py-3 bg-surface dark:bg-zinc-900 border-b border-outline-variant/5">
+                        <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center"><span className="material-symbols-outlined text-primary">pets</span></div>
+                            <span className="text-xl font-bold text-green-800 tracking-tighter">Paws & Personnel</span>
+                        </div>
+                        <div className="flex items-center gap-4">
+                            <button className="text-zinc-500"><span className="material-symbols-outlined">notifications</span></button>
+                            <img alt="User" className="w-10 h-10 rounded-full border-2 border-primary-container" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqEf3SpGhKviKz1Z73s0fUTJ3rXwo71LzWJtg0BwOwBnHq2JOLhEf66ne8CIotCbaidSOrZF87_u4W39EKY0c4BRD__b8LvOZhZM9l6Ze3eWoositKnyiFVI0ywYtD_Gk2VYCO3ykBFVuHOXIicLaTO5KWJtX6HzUFVEBynzw5RK6fHF920NdlGcDo3qK9OZG0JgG-V1DdrDBKcHRIxu5YmUUSjDbzOFwB8DorQ4qLZpAdR_thnUKQgfFGYv3AEIyjRWbHUZUVcy0P"/>
+                        </div>
+                    </nav>
+                    <main className="px-6 pt-6 flex flex-col gap-8 pb-32">
+                        <header className="flex flex-col gap-1">
+                            <h1 className="text-3xl font-extrabold tracking-tight">Good morning, Alex.</h1>
+                            <p className="text-on-surface-variant text-sm font-medium">Ready for another day at The Organic Atelier?</p>
+                        </header>
+                        <section className="grid grid-cols-1 gap-4">
+                            <div className="bg-surface-container-lowest p-6 rounded-lg flex flex-col gap-4 shadow-sm border border-outline-variant/5">
+                                <div className="flex justify-between items-start">
+                                    <div className="flex flex-col gap-1"><span className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">Current Status</span>
+                                        <div className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full bg-error animate-pulse"></span><span className="text-xl font-bold">Off the Clock</span></div>
+                                    </div>
+                                    <div className="bg-secondary-container p-3 rounded-full"><span className="material-symbols-outlined text-on-secondary-container">timer</span></div>
+                                </div>
+                                <div className="flex gap-3 mt-2">
+                                    <button onClick={() => navigate('/attendance-detail')} className="flex-1 bg-organic-gradient text-on-primary py-5 rounded-full font-bold flex flex-col items-center justify-center gap-1 active:scale-95 transition-all">
+                                        <span className="material-symbols-outlined text-3xl">login</span><span>Time In</span>
+                                    </button>
+                                    <button className="flex-1 bg-surface-container-high text-outline py-5 rounded-full font-bold flex flex-col items-center justify-center gap-1 opacity-50 cursor-not-allowed">
+                                        <span className="material-symbols-outlined text-3xl">logout</span><span>Time Out</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="bg-primary-container/30 p-4 rounded-lg flex flex-col gap-1"><span className="material-symbols-outlined text-primary">schedule</span><span className="text-sm font-bold mt-2">Week Total</span><span className="text-2xl font-black text-primary">32.5h</span></div>
+                                <div className="bg-secondary-container/30 p-4 rounded-lg flex flex-col gap-1"><span className="material-symbols-outlined text-secondary">pending_actions</span><span className="text-sm font-bold mt-2">Next Break</span><span className="text-2xl font-black text-secondary">12:30</span></div>
+                            </div>
+                        </section>
+                        <section className="flex flex-col gap-4">
+                            <div className="flex justify-between items-end"><h2 className="text-xl font-bold">Today's Schedule</h2><span className="text-sm font-bold text-primary">View Calendar</span></div>
+                            <div className="flex flex-col gap-3">
+                                <div className="bg-surface-container-lowest p-4 rounded-lg flex items-center gap-4 shadow-sm">
+                                    <img className="w-12 h-12 rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBv5oZbRuFRZrlAQT9aQ-Esk_s1WiQz22MwvCvR9PQ3slqvJNdl_RR40pW8Dt8mlL_yKRWaKLb-SzIY_dCYrwJ0wj3Gv-sQjlFndtocEpz694o2VlV5lactOlhy3wuj_RIMa0-mxMO9rsLmkWi4KAwsJzkMAg-lef1_1vGcQ7KKgOgzIgmT-Zta3MIahbeQD__6Hsd-vtzbw7ls1d0i2wYUA9Gg5dxHEUgAH9AnCNIS9AXEGo4j_irhkRWNkjNfFdRhRQpSKd-xIpd0" />
+                                    <div className="flex-1"><h4 className="font-bold">Grooming: Barnaby</h4><p className="text-xs text-on-surface-variant">Standard Trim + Paw Massage</p></div>
+                                    <div className="text-right shrink-0"><p className="font-bold text-primary">09:00</p><p className="text-[10px] uppercase font-bold tracking-tighter">60 Mins</p></div>
+                                </div>
+                                <div className="bg-surface-container-low border-2 border-dashed border-outline-variant/20 p-4 rounded-lg flex items-center gap-4">
+                                    <div className="w-12 h-12 rounded-full bg-surface-container-lowest flex items-center justify-center"><span className="material-symbols-outlined text-secondary">coffee</span></div>
+                                    <div className="flex-1"><h4 className="font-bold text-secondary-dim">Staff Lunch Break</h4><p className="text-xs font-medium">Garden Atelier Lounge</p></div>
+                                    <div className="text-right shrink-0"><p className="font-bold text-secondary">12:30</p><p className="text-[10px] uppercase font-bold tracking-tighter">45 Mins</p></div>
+                                </div>
+                            </div>
+                        </section>
+                    </main>
+                    <BottomNav />
+                    <button className="fixed right-6 bottom-24 w-14 h-14 bg-secondary rounded-full flex items-center justify-center text-white shadow-lg active:scale-90 transition-transform z-40"><span className="material-symbols-outlined">add_task</span></button>
+                </div>
+            );
+        };
+
+        const AttendanceDetailScreen = () => (
+            <div className="flex">
+                <Sidebar />
+                <main className="md:ml-64 flex-1 min-h-screen p-6 pb-24 md:pb-6 bg-surface">
+                    <header className="flex justify-between items-center w-full mb-10">
+                        <div className="flex flex-col"><p className="text-on-surface-variant font-medium">Monday, Oct 23rd</p><h2 className="text-3xl font-extrabold text-green-800 tracking-tighter">Good morning, Julian</h2></div>
+                        <div className="flex items-center gap-4">
+                            <button className="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center"><span className="material-symbols-outlined">notifications</span></button>
+                            <img className="w-12 h-12 rounded-full ring-2 ring-primary-container" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD3qrQdPmseZEKgyD4Fp_5AV3zPpJ6R6kr2h5z9cVnMWVKghGH9lL7mlPoVtuE9KpoclLRw0fp_C_qxDAe2qukuhtp_UwlIOrxVPY13UBnu_Zfcny9pn1W-qh0i0v3tNtTznlWH_ic95Mki9oRzXBduewvzVkCq-6a8dqH3Wyu3Dyc2GTA4bpHbO-7W-OA3SkSUdVWNuxcI_HVIbX1T-7Vz5ghzUspRkm7L_DL2ljFCZWHWv6HU1JFJxs_L5zJUt9v-i-6zZ40ukhrp" />
+                        </div>
+                    </header>
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+                        <section className="md:col-span-8 bg-surface-container-lowest rounded-xl p-8 flex flex-col md:flex-row items-center gap-8 shadow-sm">
+                            <div className="flex-1 space-y-4 text-center md:text-left">
+                                <div className="inline-flex items-center px-4 py-1 rounded-full bg-secondary-container text-on-secondary-container text-xs font-bold uppercase tracking-widest">Status: Not Timed In</div>
+                                <h3 className="text-5xl font-black tracking-tighter">08:45 AM</h3>
+                                <p className="text-on-surface-variant max-w-sm">Ready to start your day at the Organic Atelier? Tap below to record your arrival.</p>
+                                <div className="flex flex-wrap gap-4 pt-4 justify-center md:justify-start">
+                                    <button className="px-8 py-4 bg-primary text-on-primary rounded-full font-bold text-lg flex items-center gap-3 shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all">
+                                        <span className="material-symbols-outlined">play_arrow</span>Time In
+                                    </button>
+                                    <button className="px-8 py-4 bg-surface-container text-outline rounded-full font-bold text-lg flex items-center gap-3 cursor-not-allowed opacity-50">
+                                        <span className="material-symbols-outlined">stop</span>Time Out
+                                    </button>
+                                </div>
+                            </div>
+                            <div className="relative w-48 h-48 md:w-64 md:h-64">
+                                <div className="absolute inset-0 bg-primary-container rounded-full opacity-20 animate-pulse"></div>
+                                <img className="w-full h-full object-contain relative z-10" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDRpxKQJraUFG2ZIsQo6qPnsylcq-eVYGdl59iU9HiyflUsg25zTA4oFITkoN3WT1i7vtagTsiozKcpN-Wvvr-X7tIgWRGA2vXFc-D6j3Cf1J1CkGV2zJPi8Gx7irpLlIRGUNFOEB3RuR-hpMpwIvxSYUag2-ATtqSXF0xXjAOBYUHpZBmBWg6MTxXgboXUqksDZuHOJTIA4rekm1ibL4lvBj724jU7dvtJBFCccBn9Bteu84f-Orsp6a5ELLyiZxpgkF9wHDgdWvkX"/>
+                            </div>
+                        </section>
+                        <section className="md:col-span-4 bg-surface-container-low rounded-xl p-6 flex flex-col">
+                            <div className="flex justify-between items-center mb-6"><h3 className="text-xl font-bold">Today's Schedule</h3><span className="material-symbols-outlined text-primary">calendar_month</span></div>
+                            <div className="space-y-4 flex-1">
+                                <div className="bg-surface-container-lowest p-4 rounded-lg flex gap-4 items-center">
+                                    <div className="w-12 h-12 rounded-lg bg-tertiary-container flex flex-col items-center justify-center text-on-tertiary-container"><span className="text-xs font-bold">09</span><span className="text-[10px] uppercase">AM</span></div>
+                                    <div className="flex-1"><h4 className="font-bold text-sm">Morning Grooming</h4><p className="text-xs text-on-surface-variant">Bella (Labrador)</p></div>
+                                </div>
+                                <div className="bg-surface-container-lowest p-4 rounded-lg flex gap-4 items-center border-l-4 border-primary shadow-sm">
+                                    <div className="w-12 h-12 rounded-lg bg-primary-container flex flex-col items-center justify-center text-on-primary-container"><span className="text-xs font-bold">11</span><span className="text-[10px] uppercase">AM</span></div>
+                                    <div className="flex-1"><h4 className="font-bold text-sm">Team Huddle</h4><p className="text-xs text-on-surface-variant">Staff Lounge</p></div>
+                                </div>
+                            </div>
+                            <button className="mt-6 w-full py-3 text-primary font-bold text-sm hover:bg-primary/5 rounded-lg transition-colors">View Full Calendar</button>
+                        </section>
+                        <section className="md:col-span-5 bg-surface-container-lowest rounded-xl p-6 shadow-sm">
+                            <h3 className="text-lg font-bold mb-4">Weekly Progress</h3>
+                            <div className="flex items-end justify-between gap-2 h-32 mb-6">
+                                {[60, 85, 75, 95, 40, 10, 10].map((h, i) => (
+                                    <div key={i} className={`flex-1 ${h > 15 ? 'bg-primary-container hover:bg-primary' : 'bg-surface-container'} rounded-t-lg transition-all cursor-pointer`} style={{height: `${h}%`}}></div>
+                                ))}
+                            </div>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="p-4 rounded-xl bg-surface-container-low text-center">
+                                    <p className="text-[10px] uppercase font-bold tracking-widest text-on-surface-variant mb-1">Total Hours</p>
+                                    <p className="text-2xl font-black text-primary">34.5</p>
+                                </div>
+                                <div className="p-4 rounded-xl bg-surface-container-low text-center">
+                                    <p className="text-[10px] uppercase font-bold tracking-widest text-on-surface-variant mb-1">Overtime</p>
+                                    <p className="text-2xl font-black text-secondary">2.0</p>
+                                </div>
+                            </div>
+                        </section>
+                        <section className="md:col-span-7 bg-surface-container-lowest rounded-xl p-6 shadow-sm overflow-hidden group">
+                            <div className="flex justify-between items-center mb-6"><h3 className="text-lg font-bold">Announcements</h3></div>
+                            <div className="aspect-[21/9] rounded-lg overflow-hidden mb-4"><img className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC0yKPU03g037W18Sj29EJ0U2ca9cR4z30-fFbqgtGfll6KAuTr1xalqX_nGZxGO-8f2SqGUHQVtQq4QA4Q1A_V47hPU2QWexSqEw09IK8WoQjr8XymR-dosjTP9n7vd5mFmlzOKU81NjcDmtPYN86tDdJIskpoI8sIUM0lov0kpKX8p24oDkC_brFPal7HurF9PrTwIWZBlrxA8954WuRa_agkSt-rvRIO2zW96EHnyiuSzGNlay7Ux9WpKJGnRf-3oe6lungJGESC" /></div>
+                            <div>
+                                <span className="text-[10px] font-bold text-primary uppercase tracking-widest">New Arrival</span>
+                                <h4 className="text-xl font-extrabold tracking-tight mt-1">Winter Collection Arriving Friday!</h4>
+                            </div>
+                        </section>
+                    </div>
+                </main>
+                <BottomNav />
+            </div>
+        );
+
+        const App = () => {
+            return (
+                <MemoryRouter>
+                    <Routes>
+                        <Route path="/" element={<DashboardOverviewScreen />} />
+                        <Route path="/requests" element={<ManagerRequestsScreen />} />
+                        <Route path="/attendance" element={<EmployeeDashboardScreen />} />
+                        <Route path="/attendance-detail" element={<AttendanceDetailScreen />} />
+                        <Route path="/schedule" element={<DashboardOverviewScreen />} /> {/* Mock route */}
+                        <Route path="/employees" element={<DashboardOverviewScreen />} /> {/* Mock route */}
+                        <Route path="/settings" element={<DashboardOverviewScreen />} /> {/* Mock route */}
+                    </Routes>
+                </MemoryRouter>
+            );
+        };
+
+        const container = document.getElementById('root');
+        const root = createRoot(container);
+        root.render(<App />);
+    </script>
+</body>
+</html>
